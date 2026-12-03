@@ -7,11 +7,15 @@ preview_urls = false
 [vars]
 AIRTABLE_BASE_ID = "appEZlJMMqIFotqrE"
 AIRTABLE_TABLE_ID = "tblKyjUANobKqOa9C"
+# "ליד חדש - רונה": leads posted from the Rona sites (see src/sites.ts) are written here instead.
+AIRTABLE_RONA_TABLE_ID = "tbl3nAVaLoQ0IYAiM"
 # Comma-separated list. Include your GitHub Pages origin and localhost for dev.
 ALLOWED_ORIGINS = "https://opamusic.co.il,https://opamusic.github.io,https://opa-music-copy.ilaiattias.chatgpt.site,https://rona-exact-copy.ilaiattias.chatgpt.site,https://ronaweddings.co.il,http://localhost:8080,http://localhost:5173"
 
-# AIRTABLE_TOKEN is a secret — set with:
+# Secrets — set with:
 #   cd worker && ./node_modules/.bin/wrangler secret put AIRTABLE_TOKEN
+#   cd worker && ./node_modules/.bin/wrangler secret put MAKE_LEAD_WEBHOOK_URL
+#   cd worker && ./node_modules/.bin/wrangler secret put MAKE_RONA_LEAD_WEBHOOK_URL
 
 # Rate limit: max 5 lead submissions per IP per 60 seconds.
 [[unsafe.bindings]]
