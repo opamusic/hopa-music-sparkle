@@ -13,12 +13,37 @@ Browser (opamusic.co.il / OPA Music Group form)
 Cloudflare Worker  ── verifies CORS
                    ── rate-limits by IP (5 req / 60s)
                    ── validates groomName + brideName + phone
-                   ── maps form fields → Hebrew Airtable fields
+                   ── picks the site (OPA or Rona) from the request's `Origin`
+                   ── maps form fields → Hebrew Airtable fields for that site's table
                    ── forwards to Airtable
+                   ── on Airtable success: forwards the original form JSON to that site's Make webhook
         │
         ▼
-Airtable base `appEZlJMMqIFotqrE`, table `ליד חדש` (`tblKyjUANobKqOa9C`)
+Airtable base `appEZlJMMqIFotqrE`, OPA table or Rona table
+        +
+Make webhook (OPA or Rona)
 ```
+
+### Routing by site
+
+The site is decided once per request from the `Origin` header (`src/sites.ts`) and picks both the Airtable table and the Make webhook:
+
+| Origin | Airtable table | Status written | Make webhook secret |
+|---|---|---|---|
+| `https://ronaweddings.co.il`, `https://rona-exact-copy.ilaiattias.chatgpt.site` | `ליד חדש - רונה` (`AIRTABLE_RONA_TABLE_ID` = `tbl3nAVaLoQ0IYAiM`) | `פנייה ראשונית רונה` | `MAKE_RONA_LEAD_WEBHOOK_URL` |
+| anything else (including no `Origin`) | `הופה  - ליד חדש` (`AIRTABLE_TABLE_ID` = `tblKyjUANobKqOa9C`) | `פנייה ראשונית` | `MAKE_LEAD_WEBHOOK_URL` |
+
+A Rona lead is written only to the Rona table, never to the OPA table.
+
+### Make webhook
+
+After Airtable accepts the record, the worker POSTs the request body **as received** (raw JSON text, every field and value, no mapping) with `content-type: application/json` to the site's Make webhook. Logic lives in `src/forward-to-make.ts`.
+
+- It runs via `ctx.waitUntil` after the response is sent, so Make's latency never delays the form.
+- It is best-effort. A missing secret, a non-2xx reply, a network error or a timeout (10 s) is logged with `console.error` (prefixed `make webhook (opa)` or `make webhook (rona)`), and the form still gets `{ ok: true }`. Failed calls are not retried, so a lead can end up in Airtable without reaching Make.
+- A Rona lead never falls back to the OPA webhook. If `MAKE_RONA_LEAD_WEBHOOK_URL` is missing, the forward is skipped and logged.
+- It is never called when validation fails or Airtable rejects the write.
+- The webhook URL and the lead payload are never logged.
 
 ## When it runs
 
@@ -32,7 +57,7 @@ The worker runs **on every HTTP request** to its URL — it's serverless, there 
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/lead` | Create a new lead in Airtable. Body: `{ groomName, brideName, phone, weddingDate?, venue?, email?, dj?, packages?, notes?, lang? }`. Returns `{ ok: true }` on success, `400` on invalid JSON or missing required fields, `429` when rate-limited, `502` when Airtable rejects the write. |
+| `POST` | `/lead` | Create a new lead in Airtable. Body: `{ groomName, brideName, phone, weddingDate?, venue?, email?, dj?, packages?, notes?, lang? }`. Returns `{ ok: true }` on success (even if the Make forward fails), `400` on invalid JSON or missing required fields, `429` when rate-limited, `502` when Airtable rejects the write. |
 | `OPTIONS` | `/lead` | CORS preflight. |
 
 Any other path or method returns 404.
@@ -46,6 +71,8 @@ cd worker
 npm install
 ./node_modules/.bin/wrangler login                       # opens browser, authenticates your Cloudflare account
 ./node_modules/.bin/wrangler secret put AIRTABLE_TOKEN   # paste the Airtable PAT when prompted
+./node_modules/.bin/wrangler secret put MAKE_LEAD_WEBHOOK_URL        # paste the OPA Make webhook URL when prompted
+./node_modules/.bin/wrangler secret put MAKE_RONA_LEAD_WEBHOOK_URL   # paste the Rona Make webhook URL when prompted
 ./node_modules/.bin/wrangler deploy                      # first deploy
 ```
 
@@ -116,7 +143,8 @@ Both write non-sensitive summaries — the token never appears in their output.
 | Setting | Purpose |
 |---|---|
 | `AIRTABLE_BASE_ID` | Airtable base. Change only if the base itself is replaced. |
-| `AIRTABLE_TABLE_ID` | Leads table. |
+| `AIRTABLE_TABLE_ID` | OPA leads table. |
+| `AIRTABLE_RONA_TABLE_ID` | Rona leads table, used for requests from the Rona origins in `src/sites.ts`. |
 | `ALLOWED_ORIGINS` | Comma-separated CORS whitelist. Must include every domain the site is served from. |
 | `[[unsafe.bindings]]` (`RATE_LIMIT`) | 5 submissions per IP per 60 seconds. Raise the `limit` if you expect bursts. |
 
@@ -124,7 +152,9 @@ Changes to `wrangler.toml` take effect on the next `wrangler deploy`.
 
 ## Field mapping (worker → Airtable)
 
-| Form payload | Airtable field (`ליד חדש`) | Notes |
+### OPA table (`הופה  - ליד חדש`)
+
+| Form payload | Airtable field | Notes |
 |---|---|---|
 | `groomName` | `שם חתן` | Required. |
 | `brideName` | `שם כלה` | Required. |
@@ -142,7 +172,17 @@ Changes to `wrangler.toml` take effect on the next `wrangler deploy`.
 | `notes` | `? משהו שתרצו להוסיף ` | Optional. |
 | (always) | `סטטוס` = `"פנייה ראשונית"` | Hard-coded default status. |
 
-All mappings live at the top of `src/index.ts` as named constants — edit there if a field name changes in Airtable.
+### Rona table (`ליד חדש - רונה`)
+
+| Form payload | Airtable field | Notes |
+|---|---|---|
+| `groomName`, `brideName`, `phone` | `שם חתן`, `שם כלה`, `מספר פלאפון` | Required. |
+| `weddingDate`, `venue`, `email` | `תאריך חתונה`, `שם אולם`, `אימייל` | Optional. |
+| `notes` | `תוספות` | Optional. |
+| `dj`, `packages` | (not written) | OPA form only. The Rona form doesn't send them and the table has no such fields. |
+| (always) | `סטטוס` = `"פנייה ראשונית רונה"` | Hard-coded default status. |
+
+All mappings live in `src/lead-fields.ts` as named constants — edit there if a field name changes in Airtable.
 
 ## Frontend integration
 

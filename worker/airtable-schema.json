@@ -1,9 +1,9 @@
 {
-  "fetchedAt": "2026-04-26T13:40:10.553Z",
+  "fetchedAt": "2026-12-02T10:33:08.051Z",
   "baseId": "appEZlJMMqIFotqrE",
   "table": {
     "id": "tblKyjUANobKqOa9C",
-    "name": "ליד חדש",
+    "name": "הופה  - ליד חדש",
     "primaryFieldId": "fldaksRf3O5PqiJNi",
     "fields": [
       {
@@ -13,7 +13,7 @@
         "description": "Combines groom and bride names into a single field.",
         "options": {
           "isValid": true,
-          "formula": "{fld21b7s9XfBbHdjf} & \", \" & {fldFo1fHXhKcoy2uM} & \", \" & {fld0TFHOH03Z476AH} & \", \" & DATETIME_FORMAT({fldiCa5paGSHaRthn}, 'DD/MM/YYYY')",
+          "formula": "{fld21b7s9XfBbHdjf} & \", \" & {fldFo1fHXhKcoy2uM} & \", \" & {fld0TFHOH03Z476AH} & IF({fldiCa5paGSHaRthn}, \", \" & DATETIME_FORMAT({fldiCa5paGSHaRthn}, 'DD/MM/YYYY'), \"\")",
           "referencedFieldIds": [
             "fld21b7s9XfBbHdjf",
             "fldFo1fHXhKcoy2uM",
@@ -74,12 +74,27 @@
             {
               "id": "selGQPsjPFxiJmJSo",
               "name": "חתונה מלאה ",
-              "color": "yellowLight2"
+              "color": "pinkBright"
             },
             {
               "id": "selQnjE6o7FJMELoP",
               "name": "סבב שני ",
-              "color": "tealLight2"
+              "color": "purpleDark1"
+            },
+            {
+              "id": "sel4s7HCawLxmIKMM",
+              "name": "בר מצווה",
+              "color": "tealLight1"
+            },
+            {
+              "id": "selKbOAgKLd5JzqBg",
+              "name": "אירוסין / חינה",
+              "color": "yellowBright"
+            },
+            {
+              "id": "selKLqy8DRQS6f027",
+              "name": "אחר",
+              "color": "greenBright"
             }
           ]
         }
@@ -104,20 +119,30 @@
             {
               "id": "seltVTzmdL6K470mx",
               "name": "הולנדר",
-              "color": "redLight2"
+              "color": "orangeBright"
             },
             {
               "id": "selgTW6lWq2ccvLIQ",
               "name": "רוזי",
-              "color": "cyanLight2"
+              "color": "purpleBright"
             },
             {
               "id": "selNjkVu2TfOVnRPL",
               "name": "עילאי אטיאס",
-              "color": "blueLight2"
+              "color": "pinkBright"
+            },
+            {
+              "id": "selhBXlIHFgv2Yga0",
+              "name": "דורון מאיו",
+              "color": "yellowBright"
             }
           ]
         }
+      },
+      {
+        "id": "fldpknQkO9BlBJsvm",
+        "name": "user dj",
+        "type": "multipleCollaborators"
       },
       {
         "id": "fld7q8GwhKxhvgnH4",
@@ -148,17 +173,22 @@
             {
               "id": "selXtWf4kWzBFqLcG",
               "name": "הולנדר",
-              "color": "redLight2"
+              "color": "orangeBright"
             },
             {
               "id": "selWmElZdncXl8U4G",
               "name": "רוזי",
-              "color": "cyanLight2"
+              "color": "purpleBright"
             },
             {
               "id": "selkSJzt1sQ5DZAXQ",
               "name": "עילאי אטיאס",
-              "color": "blueLight2"
+              "color": "pinkBright"
+            },
+            {
+              "id": "selvHkcVv8Ght7FGM",
+              "name": "דורון מאיו",
+              "color": "yellowBright"
             }
           ]
         }
@@ -173,17 +203,22 @@
             {
               "id": "selXtWf4kWzBFqLcG",
               "name": "הולנדר",
-              "color": "blueLight2"
+              "color": "orangeBright"
             },
             {
               "id": "selWmElZdncXl8U4G",
               "name": "רוזי",
-              "color": "cyanLight2"
+              "color": "purpleDark1"
             },
             {
               "id": "selmz2EvB6hKQ43ql",
               "name": "עילאי אטיאס",
-              "color": "blueLight2"
+              "color": "pinkBright"
+            },
+            {
+              "id": "seluK7DrhTraAfZRz",
+              "name": "דורון מאיו",
+              "color": "yellowBright"
             }
           ]
         }
@@ -208,9 +243,22 @@
         }
       },
       {
+        "id": "fldjl4Qfrwks6MgXR",
+        "name": "האם להעביר לטבלת לקוחות רונה ",
+        "type": "checkbox",
+        "options": {
+          "icon": "check",
+          "color": "greenBright"
+        }
+      },
+      {
         "id": "fldvIcd8eWViRX1Xf",
         "name": "הצעת מחיר די ג׳י",
-        "type": "singleLineText"
+        "type": "currency",
+        "options": {
+          "precision": 0,
+          "symbol": ""
+        }
       },
       {
         "id": "fldkCX7PWb3Nw73ZI",
@@ -253,6 +301,26 @@
               "id": "selOVGHguJGmO5zD9",
               "name": "לא חתמו",
               "color": "grayDark1"
+            },
+            {
+              "id": "selWxPFqaCReBQcvJ",
+              "name": "לא חתמו תפוס בתאריך",
+              "color": "cyanLight2"
+            },
+            {
+              "id": "selD90dwuU240GdMG",
+              "name": "מחיקת ליד",
+              "color": "pinkDark1"
+            },
+            {
+              "id": "selOAWDLmddbq0Do2",
+              "name": "",
+              "color": "pinkLight2"
+            },
+            {
+              "id": "selKvfDsAZzbKWlgB",
+              "name": "",
+              "color": "purpleLight2"
             }
           ]
         }
@@ -312,6 +380,15 @@
         }
       },
       {
+        "id": "fldBPs0JqbRheu4YQ",
+        "name": "הודעה אוטומטית שליחה",
+        "type": "checkbox",
+        "options": {
+          "icon": "check",
+          "color": "greenBright"
+        }
+      },
+      {
         "id": "fldUFEVN6XlA6M3R8",
         "name": "אפיון מוזיקלי - הולנדר",
         "type": "multipleRecordLinks",
@@ -358,20 +435,6 @@
         }
       },
       {
-        "id": "fldBPs0JqbRheu4YQ",
-        "name": "הודעה אוטומטית שליחה",
-        "type": "checkbox",
-        "options": {
-          "icon": "check",
-          "color": "greenBright"
-        }
-      },
-      {
-        "id": "fldraRxRcwzvM0sqw",
-        "name": "ליד חדש - רונה",
-        "type": "singleLineText"
-      },
-      {
         "id": "fldX33G9lR826T5pz",
         "name": "תאריך כניסת ליד",
         "type": "createdTime",
@@ -387,8 +450,24 @@
                 "name": "24hour",
                 "format": "HH:mm"
               },
-              "timeZone": "utc"
+              "timeZone": "Asia/Jerusalem"
             }
+          }
+        }
+      },
+      {
+        "id": "flddNcSwWVvvv4UjY",
+        "name": "חודש בו נכנס הליד",
+        "type": "formula",
+        "description": "מציג את שם החודש העברי לפי תאריך כניסת הליד.",
+        "options": {
+          "isValid": true,
+          "formula": "SWITCH(\n  MONTH({fldX33G9lR826T5pz}),\n  1, \"ינואר\",\n  2, \"פברואר\",\n  3, \"מרץ\",\n  4, \"אפריל\",\n  5, \"מאי\",\n  6, \"יוני\",\n  7, \"יולי\",\n  8, \"אוגוסט\",\n  9, \"ספטמבר\",\n  10, \"אוקטובר\",\n  11, \"נובמבר\",\n  12, \"דצמבר\",\n  BLANK()\n)",
+          "referencedFieldIds": [
+            "fldX33G9lR826T5pz"
+          ],
+          "result": {
+            "type": "singleLineText"
           }
         }
       },
@@ -416,14 +495,120 @@
         }
       },
       {
-        "id": "fldWleneAFyNmXEMM",
-        "name": "ליד חדש - רונה 2",
-        "type": "singleLineText"
+        "id": "fldlmyKd1HmEx4wRY",
+        "name": "ליד חדש - רונה 3",
+        "type": "multipleRecordLinks",
+        "options": {
+          "linkedTableId": "tbl3nAVaLoQ0IYAiM",
+          "isReversed": false,
+          "prefersSingleRecordLink": false,
+          "inverseLinkFieldId": "fldMOqfaBnzPl66t6"
+        }
       },
       {
-        "id": "fldFD7C7aPJdnPvYW",
-        "name": "פרטי אירוע מוזיקלי",
-        "type": "singleLineText"
+        "id": "fldm29Ie2Dg8OvJv9",
+        "name": "RECORD ID (from ליד חדש - רונה 3)",
+        "type": "multipleLookupValues",
+        "options": {
+          "isValid": true,
+          "recordLinkFieldId": "fldlmyKd1HmEx4wRY",
+          "fieldIdInLinkedTable": "fldtD0GjKmSNU0dOI",
+          "result": {
+            "type": "singleLineText"
+          }
+        }
+      },
+      {
+        "id": "fldUZ6OIWQXqU3g67",
+        "name": "סטטוס (from ליד חדש - רונה 3)",
+        "type": "multipleLookupValues",
+        "options": {
+          "isValid": true,
+          "recordLinkFieldId": "fldlmyKd1HmEx4wRY",
+          "fieldIdInLinkedTable": "flduiCUmeha8qyZJA",
+          "result": {
+            "type": "singleSelect",
+            "options": {
+              "choices": [
+                {
+                  "id": "selE9HP6nk4wtyDIP",
+                  "name": "פנייה ראשונית רונה",
+                  "color": "greenLight2"
+                },
+                {
+                  "id": "seldiU7WoHNuuaTeg",
+                  "name": "פנייה ראשונית מהופה",
+                  "color": "blueLight2"
+                },
+                {
+                  "id": "selXbebeRYAab3Bvi",
+                  "name": "בוצעה שיחת מכירה",
+                  "color": "cyanLight2"
+                },
+                {
+                  "id": "selklIXDNtv8KHuQc",
+                  "name": "נשלח הצעת מחיר",
+                  "color": "grayLight2"
+                },
+                {
+                  "id": "selPXU0NfAz82XwYS",
+                  "name": "לשלוח חוזה",
+                  "color": "tealLight2"
+                },
+                {
+                  "id": "selFkgTYufOkfn8RM",
+                  "name": "נשלח חוזה",
+                  "color": "orangeLight2"
+                },
+                {
+                  "id": "selwnZ9Ji90vBOcU4",
+                  "name": "חוזה נחתם",
+                  "color": "yellowLight2"
+                },
+                {
+                  "id": "sel65cNeA1NO0BFv4",
+                  "name": "לא נחתם",
+                  "color": "greenDark1"
+                },
+                {
+                  "id": "selHSKBadHJaqoZ1r",
+                  "name": "מחיקת ליד",
+                  "color": "redLight2"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "fldxKpnPbr6hEjRxu",
+        "name": "תמונה של הזוג",
+        "type": "multipleAttachments",
+        "options": {
+          "isReversed": false
+        }
+      },
+      {
+        "id": "fldaptnBha1hgM1Fj",
+        "name": "קישור להוספת תמונה של הזוג",
+        "type": "formula",
+        "options": {
+          "isValid": true,
+          "formula": "\"https://forms.fillout.com/t/mYYs6peiUous?id=\" & RECORD_ID()",
+          "referencedFieldIds": [],
+          "result": {
+            "type": "singleLineText"
+          }
+        }
+      },
+      {
+        "id": "fldRLa5yZr8CEUxQX",
+        "name": " ? ליד לארוע שהתקיים  ",
+        "type": "checkbox",
+        "options": {
+          "icon": "check",
+          "color": "greenBright"
+        }
       }
     ]
   }
