@@ -1,3 +1,5 @@
+import { errorMessage } from "./error-message";
+import { LogEvent, LogLevel, LogReason, logEvent } from "./log";
 import { LeadSite } from "./sites";
 
 const MAKE_WEBHOOK_TIMEOUT_MS = 10_000;
@@ -12,16 +14,19 @@ export type MakeWebhookUrls = Record<LeadSite, string | undefined>;
 
 /**
  * Forwards the original form JSON to the Make webhook for the site that sent it. Never
- * throws: any failure is logged so the form still gets its normal success response.
- * The webhook URLs and the payload (lead PII) are deliberately kept out of the logs.
- * A Rona lead never falls back to OPA's webhook.
+ * throws: every outcome is logged and the form still gets its normal success response.
+ * The webhook URLs are secrets and are kept out of the logs; the payload is already on the
+ * `request` log line. A Rona lead never falls back to OPA's webhook.
  */
 export async function forwardLeadToMake(site: LeadSite, urls: MakeWebhookUrls, rawBody: string): Promise<void> {
   const webhookUrl = urls[site];
-  const logPrefix = `make webhook (${site})`;
 
   if (!webhookUrl) {
-    console.error(`${logPrefix} skipped: ${SECRET_NAME_BY_SITE[site]} is not set`);
+    logEvent(LogLevel.Error, LogEvent.MakeForwardFailed, {
+      site,
+      reason: LogReason.MissingSecret,
+      secret: SECRET_NAME_BY_SITE[site],
+    });
     return;
   }
 
@@ -32,11 +37,22 @@ export async function forwardLeadToMake(site: LeadSite, urls: MakeWebhookUrls, r
       body: rawBody,
       signal: AbortSignal.timeout(MAKE_WEBHOOK_TIMEOUT_MS),
     });
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error(`${logPrefix} error`, res.status, errText.slice(0, MAX_LOGGED_ERROR_BODY_CHARS));
+    if (res.ok) {
+      logEvent(LogLevel.Info, LogEvent.MakeForwarded, { site, status: res.status });
+      return;
     }
+    const errText = await res.text();
+    logEvent(LogLevel.Error, LogEvent.MakeForwardFailed, {
+      site,
+      reason: LogReason.Non2xx,
+      status: res.status,
+      error: errText.slice(0, MAX_LOGGED_ERROR_BODY_CHARS),
+    });
   } catch (err) {
-    console.error(`${logPrefix} request failed`, err instanceof Error ? err.message : String(err));
+    logEvent(LogLevel.Error, LogEvent.MakeForwardFailed, {
+      site,
+      reason: LogReason.RequestFailed,
+      error: errorMessage(err),
+    });
   }
 }

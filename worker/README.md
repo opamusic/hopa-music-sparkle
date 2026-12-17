@@ -40,10 +40,24 @@ A Rona lead is written only to the Rona table, never to the OPA table.
 After Airtable accepts the record, the worker POSTs the request body **as received** (raw JSON text, every field and value, no mapping) with `content-type: application/json` to the site's Make webhook. Logic lives in `src/forward-to-make.ts`.
 
 - It runs via `ctx.waitUntil` after the response is sent, so Make's latency never delays the form.
-- It is best-effort. A missing secret, a non-2xx reply, a network error or a timeout (10 s) is logged with `console.error` (prefixed `make webhook (opa)` or `make webhook (rona)`), and the form still gets `{ ok: true }`. Failed calls are not retried, so a lead can end up in Airtable without reaching Make.
+- It is best-effort. A missing secret, a non-2xx reply, a network error or a timeout (10 s) is logged as a `make_forward_failed` event (see [Logging](#logging)), and the form still gets `{ ok: true }`. Failed calls are not retried, so a lead can end up in Airtable without reaching Make.
 - A Rona lead never falls back to the OPA webhook. If `MAKE_RONA_LEAD_WEBHOOK_URL` is missing, the forward is skipped and logged.
 - It is never called when validation fails or Airtable rejects the write.
-- The webhook URL and the lead payload are never logged.
+- The webhook URL is never logged.
+
+## Logging
+
+Every log line is one JSON object (`src/log.ts`), so Workers Logs indexes its fields and the dashboard can filter on them, e.g. `event = request AND status = 502`.
+
+| `event` | When | Level | Fields |
+|---|---|---|---|
+| `request` | Once per request, including `OPTIONS`, `404` and unhandled exceptions | `info` for 2xx/3xx, `warn` for 4xx, `error` for 5xx | `method`, `path`, `origin`, `ray` (the `cf-ray` header), `status`, `durationMs`, and when they apply: `clientIp`, `site`, `reason`, `payload`, `airtableStatus`, `airtableRecordId`, `airtableError`, `error` |
+| `make_forwarded` | Make replied 2xx | `info` | `site`, `status` |
+| `make_forward_failed` | Secret missing, non-2xx reply, network error or timeout | `error` | `site`, `reason`, and when they apply: `secret`, `status`, `error` |
+
+`reason` values come from the `LogReason` enum in `src/log.ts`: `rate_limited`, `invalid_json`, `missing_required_fields`, `airtable_rejected` or `unhandled_exception` on `request`; `missing_secret` (with the secret's name in `secret`), `non_2xx` or `request_failed` on `make_forward_failed`.
+
+**The full lead payload is logged** (names, phone, email, notes) on the `request` line: the parsed JSON, or the raw text when it isn't valid JSON. Logs are persisted (`[observability.logs] persist = true`), so anyone with access to the Cloudflare account can read them during Workers Logs retention.
 
 ## When it runs
 
@@ -119,10 +133,10 @@ curl -sS -X POST http://localhost:8787/lead \
 
 ```bash
 cd worker
-./node_modules/.bin/wrangler tail                        # streams requests + console.error output
+./node_modules/.bin/wrangler tail                        # streams requests + their log events
 ```
 
-Useful when debugging a 502 from Airtable — the real Airtable error message is printed via `console.error` in `src/index.ts`.
+Useful when debugging a 502 from Airtable — the real Airtable error message is in the `airtableError` field of the `request` event.
 
 ## Inspecting Airtable from the CLI
 
