@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Dumps the full schema (all fields, types, options) of the leads table
-// to worker/airtable-schema.json, so new fields can be planned/added.
+// to airtable-schema.json at the repo root, so new fields can be planned/added.
 //
 // Run: `node --env-file=.env scripts/dump-table-schema.mjs`  (Node 20.6+)
 
@@ -14,7 +14,7 @@ const baseId = process.env.AIRTABLE_BASE_ID ?? "appEZlJMMqIFotqrE";
 const tableId = process.env.AIRTABLE_TABLE_ID ?? "tblKyjUANobKqOa9C";
 
 if (!token) {
-  console.error("Missing env: AIRTABLE_TOKEN (set it in worker/.env)");
+  console.error("Missing env: AIRTABLE_TOKEN (set it in .env)");
   process.exit(1);
 }
 
